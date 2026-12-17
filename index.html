@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f5fc">
+  <title>数字华容道 · EGO1</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="bluetooth" viewBox="0 0 24 24"><path d="m5 6 13 12-6 4V2l6 4L5 18"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.65C12 12.35 12 13 12 13.7M12 17h.01"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a7 7 0 0 1 7 7v1"/></symbol>
+    <symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 21h4M12 6a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  </svg>
+  <header>
+    <h1><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>数字华容道</h1>
+    <button id="link" aria-haspopup="dialog"><svg><use href="#bluetooth"/></svg><span>连接开发板</span></button>
+    <button id="help" class="icon" aria-label="玩法说明" aria-haspopup="dialog"><svg><use href="#question"/></svg></button>
+  </header>
+
+  <main>
+    <section class="play" aria-label="九宫格">
+      <div class="case">
+        <div id="board" role="group" aria-label="棋盘"></div>
+      </div>
+      <p role="status" id="message"></p>
+    </section>
+
+    <section class="controls" aria-label="棋局控制">
+      <div class="heading">
+        <h2 id="mode">本地试玩</h2>
+        <span id="parity"><svg><use href="#check"/></svg><span>有解</span></span>
+      </div>
+      <dl>
+        <div><dt>有效步数</dt><dd id="valid">00</dd></div>
+        <div><dt>无效步数</dt><dd id="invalid">00</dd></div>
+      </dl>
+      <button id="hints" role="switch" aria-checked="false"><svg><use href="#bulb"/></svg>提示可移动的数字<span class="switch"></span></button>
+      <div class="history">
+        <button id="undo" disabled><svg><use href="#back"/></svg>撤回</button>
+        <button id="redo" disabled><svg><use href="#back"/></svg>重做</button>
+      </div>
+      <button id="shuffle" class="primary"><svg><use href="#mix"/></svg>随机开局</button>
+      <button id="boardHelp" hidden><svg><use href="#question"/></svg>查看板上操作</button>
+      <button id="resume" hidden>回到本地试玩</button>
+    </section>
+  </main>
+  <dialog id="connection" aria-labelledby="connectTitle">
+    <div class="heading">
+      <h2 id="connectTitle">连接 EGO1</h2>
+      <button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button>
+    </div>
+    <div id="settings">
+      <p>给已下载本项目位流的开发板上电，打开手机蓝牙，在设备列表中选择板载蓝牙模块。</p>
+      <details>
+        <summary>蓝牙服务设置</summary>
+        <p>默认值待实板确认。模块的服务或特征不同，可在这里填写对应 UUID。</p>
+        <label>服务<input id="service" value="FFE0" spellcheck="false"></label>
+        <label>写入<input id="write" value="FFE1" spellcheck="false"></label>
+        <label>通知<input id="notify" value="FFE1" spellcheck="false"></label>
+      </details>
+    </div>
+    <p id="linkStatus" role="status"></p>
+    <button class="primary" id="connect"><svg><use href="#bluetooth"/></svg>选择蓝牙设备</button>
+    <button id="disconnect" hidden>断开连接，回到本地试玩</button>
+  </dialog>
+  <dialog id="guide" aria-labelledby="helpTitle">
+    <div class="heading">
+      <h2 id="helpTitle">玩法说明</h2>
+      <button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button>
+    </div>
+    <p>点击空格上、下、左、右的数字，把它移入空格。将 1 至 8 按顺序排好，空格留在右下角即可通关。</p>
+    <div class="example" aria-label="目标棋盘">
+      <b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b>
+    </div>
+    <p>点击不相邻的数字会记一次无效操作。两项计数各自最多显示 15。可以撤回最近 32 次操作，改走后会清空重做记录。</p>
+    <h3>连接开发板后</h3>
+    <p>棋局以 EGO1 为准。SW0 置 0，按 S6 复位。按 S4 随机开局，或用 SW7 至 SW4 选数，按 S2 逐格录入，0 表示空格。</p>
+    <p>开局后，手机和开发板都可以移动、撤回（S3）和重做（S0）。按 S4 查看可解性，按 S1 切换提示。SW0 置 1 后，手机只同步演示，按 S4 推进。</p>
+  </dialog>
+  <script src="game.js"></script>
+  <script src="ble.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
